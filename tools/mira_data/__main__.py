@@ -13,7 +13,7 @@ import argparse
 import sys
 
 from . import config, fundamentals, net, screening, technical
-from .adapters import bls, futu_opend, ibkr_gateway, sec_companyfacts, yahoo_chart
+from .adapters import assetfeed, bls, futu_opend, ibkr_gateway, sec_companyfacts, yahoo_chart
 from .emit import emit_bundle
 
 FETCHERS = {
@@ -22,6 +22,8 @@ FETCHERS = {
     "market_price": ("Yahoo v8 chart", yahoo_chart.fetch_market_price,
                      yahoo_chart.CHART_URL),
     "macro_series": ("BLS public data", bls.fetch_macro_series, bls.SERIES_URL),
+    "attention_signal": ("AssetFeed daily mentions", assetfeed.fetch_attention_signal,
+                         assetfeed.CHART_URL),
     "ibkr_market_price": ("IBKR local Gateway", ibkr_gateway.fetch_market_price,
                           ibkr_gateway.GATEWAY_ENDPOINT),
     "ibkr_positions": ("IBKR local Gateway positions", ibkr_gateway.fetch_positions,
@@ -374,6 +376,8 @@ def _do_fetch(args) -> int:
             "ibkr_positions": "IBKR_POSITIONS",
             "ibkr_account_summary": "IBKR_ACCOUNT_SUMMARY",
         }.get(family, symbol.upper())
+    if family == "attention_signal":
+        display_object = records[0].research_object
     print(f"# {display_object} {family} via {label}  ({len(records)} claims)")
     print(f"{'metric':<22}{'value':>20}  {'unit':<12}{'period':<12}{'tier'}")
     for r in records:
@@ -397,10 +401,17 @@ def _do_fetch(args) -> int:
         "new broker snapshot, session reconnect, entitlement change, or position/account change"
         if private_provider else ""
     )
+    params = f"symbol={display_object}"
+    if family == "attention_signal":
+        query = records[0].provenance
+        params = (f"class={query['asset_class']}&identifier={query['identifier']}"
+                  f"&kind=mentions&days={query['days']}")
+        ingestion_route = "authorized_provider"
+        must_refresh_if = "a later day arrives, or 24-72 hours pass while under active watch"
     result = emit_bundle(
         records, out_dir=args.out, research_object=display_object,
         market_scope=args.market_scope, endpoint=endpoint,
-        params=f"symbol={display_object}", series=res.series,
+        params=params, series=res.series,
         ingestion_route=ingestion_route, must_refresh_if=must_refresh_if,
     )
     print("\n# emitted")

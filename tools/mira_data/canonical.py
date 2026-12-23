@@ -24,6 +24,7 @@ CANONICAL_FAMILIES = frozenset(
         "options_surface",
         "portfolio_position",
         "macro_series",
+        "attention_signal",
     }
 )
 
@@ -73,6 +74,16 @@ POSTURES: dict[str, Posture] = {
         evidence_category="reported_fact",
         access_method="public_api",
         acquisition_mode="free",
+        latency_class="delayed",
+    ),
+    "assetfeed": Posture(
+        source_id="assetfeed_mentions_api",
+        source_class="social_and_community_signal",
+        authority_level="L4",
+        claim_type="sentiment",
+        evidence_category="weak_signal",
+        access_method="public_api",
+        acquisition_mode="free_with_key",
         latency_class="delayed",
     ),
     "ibkr_gateway": Posture(

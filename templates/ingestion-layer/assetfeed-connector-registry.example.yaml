@@ -1,0 +1,53 @@
+# AssetFeed daily mention counts, filled from connector-registry.yaml.
+# Keep the API key outside tracked files.
+
+connector_id: "assetfeed_mentions"
+provider_name: "AssetFeed"
+provider_type: "authorized_provider"
+status: "trial"
+
+access:
+  access_method: "public_api"
+  acquisition_mode: "free_with_key"
+  credential_location: "private_or_environment_only" # ASSETFEED_API_KEY
+  entitlement_owner: "user"
+  license_scope: "user_api_key_terms"
+  redistribution_allowed: "unknown"
+  storage_scope: "private"
+
+coverage:
+  market_scope: "multi"
+  asset_classes: ["crypto", "stock", "etf", "forex", "commodity"]
+  datasets: ["get_chart_data kind=mentions"]
+  field_families: ["mention_count_daily"]
+  history_start: "last 7 days per request"
+  update_frequency: "daily"
+  latency_class: "delayed"
+
+canonical_outputs:
+  - output_family: "attention_signal"
+    field_map: "templates/ingestion-layer/field-map.yaml"
+    evidence_log_mapping: "attention_signal->sentiment/weak_signal"
+    calculation_ledger_required: "no"
+
+quality_controls:
+  as_of_date_required: "yes"
+  source_date_required: "yes"
+  known_failure_modes:
+    - "data arrives late; the latest day is usually not today"
+    - "stock mentions often drop on weekends; that is not lost interest by itself"
+    - "a day without a count is missing, not zero"
+    - "a mention count says nothing about tone or truth"
+  fallback_source_path: "record source_gap"
+  refresh_rule: "refresh within 24-72 hours while the name is under active watch"
+
+compliance:
+  allowed_use: "attention monitoring and hypothesis generation"
+  blocked_use: "anchoring a thesis, core conclusion, bull case or bear case"
+  public_case_use: "metadata_only"
+  restricted_source_note_required: "no"
+
+last_review:
+  reviewed_by: "contributor"
+  reviewed_at: "2026-12-23"
+  notes: "Contributed by AssetFeed staff."
