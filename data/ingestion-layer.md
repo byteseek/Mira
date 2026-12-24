@@ -144,6 +144,25 @@ Public API records still need:
 Examples: SEC companyfacts, FRED series observations, BLS series, BEA tables,
 Treasury FiscalData, EIA series, CFTC COT.
 
+## Crowd Attention Data
+
+`fetch attention_signal` reads daily mention counts for one asset from the
+[AssetFeed API](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=Mira) with your own
+`ASSETFEED_API_KEY`:
+
+```sh
+PYTHONPATH=tools python3 -m mira_data fetch attention_signal AAPL --out private/data-smoke
+PYTHONPATH=tools python3 -m mira_data fetch attention_signal crypto:bitcoin --out private/data-smoke
+```
+
+A stock or ETF is written as its ticker (`AAPL`), a coin or commodity as its
+slug (`crypto:bitcoin`, not `crypto:BTC`), a forex pair as `forex:EUR-USD`.
+It asks for 7 days; the data is late, so read the dates that arrived. The claim
+is `sentiment` / `weak_signal` / `monitoring_only`: attention only, do not build
+a thesis on it. The adapter does not compare days, and stock mentions often drop
+on weekends. See
+[../templates/ingestion-layer/assetfeed-connector-registry.example.yaml](../templates/ingestion-layer/assetfeed-connector-registry.example.yaml).
+
 ## Restricted Source Handling
 
 Restricted sources may inform private research, but they cannot be committed as

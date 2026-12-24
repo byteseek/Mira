@@ -65,6 +65,14 @@ SOURCE_POLICY = {
         redistribution_allowed="derived_only", readiness_impact="supports_working_view",
         freshness_status="acceptable_for_period", confidence="medium",
     ),
+    "assetfeed_mentions_api": dict(
+        provider="AssetFeed", speaker="social_aggregate",
+        license_scope="user_api_key_terms", storage_scope="private",
+        redistribution_allowed="unknown", readiness_impact="monitoring_only",
+        freshness_status="acceptable_for_period", confidence="low",
+        known_failure_modes=["late data", "weekend drop in mentions",
+                             "attention is not tone or truth"],
+    ),
     "ibkr_gateway_local": dict(
         provider="Interactive Brokers local Gateway", speaker="broker_gateway",
         license_scope="user_authorized_brokerage_session", storage_scope="private",
@@ -174,7 +182,7 @@ def _record_field_coverage(records: list[CanonicalRecord]) -> list[dict]:
 
 def _series_field_coverage(series: dict, sample: CanonicalRecord) -> list[dict]:
     cur = sample.currency or "USD"
-    units = {"date": "date", "volume": "shares"}
+    units = {"date": "date", "volume": "shares", **series.get("units", {})}
     cov = []
     for col in series["columns"]:
         unit = units.get(col, cur)
@@ -311,7 +319,9 @@ def _write_manifest(path, *, records, ingestion_id, ingestion_route, research_ob
             "row_count": row_count,
             "missing_field_summary": "none",
             "conflict_status": "not_checked",
-            "known_failure_modes": ["issuer tag drift", "restatements", "delayed aggregator data"],
+            "known_failure_modes": policy.get(
+                "known_failure_modes",
+                ["issuer tag drift", "restatements", "delayed aggregator data"]),
         },
         "evidence_log_mapping": [
             {"claim_area": r.metric, "claim_type": p0.claim_type,

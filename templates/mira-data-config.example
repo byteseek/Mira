@@ -26,6 +26,8 @@ MIRA_CONTACT_EMAIL=you@your-domain.com
 # --- Optional API keys (only for keyed sources; not needed for SEC/BLS/Yahoo) -
 # FRED_API_KEY=
 # BEA_API_KEY=
+# AssetFeed daily mention counts (`fetch attention_signal`), https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=Mira
+# ASSETFEED_API_KEY=
 
 # --- Optional local Interactive Brokers Gateway / TWS connection -----------
 # Keep these in private/mira-data.env or environment variables only.

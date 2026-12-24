@@ -84,3 +84,4 @@ krx_kind_disclosure_system,regulatory_and_exchange,L2 official exchange disclosu
 esma_issuer_disclosure_hub,regulatory_and_exchange,L2 EU issuer-disclosure policy hub,reviewed,"Regulatory context and routing source, not issuer-specific filing evidence."
 ec_transparency_oam_directory,regulatory_and_exchange,L2 EU transparency and OAM routing source,reviewed,"Use to route issuer-specific evidence to national OAMs."
 euronext_live_markets,market_price_and_trading,L5 exchange market data page,reviewed,"Delayed quote and listing context for Euronext venues."
+assetfeed_mentions_api,social_and_community_signal,L4 aggregated mention counts,reviewed,"Attention monitoring only; not a standalone evidence source for durable conclusions."
